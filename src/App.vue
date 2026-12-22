@@ -5,6 +5,7 @@ import InvoiceDownload from './components/InvoiceDownload.vue';
 import OrderHeader from './components/OrderHeader.vue';
 import OrderItems from './components/OrderItems.vue';
 import OrderSummary from './components/OrderSummary.vue';
+import PayerDetails from './components/PayerDetails.vue';
 import ProcessingTimeline from './components/ProcessingTimeline.vue';
 import { useOrder } from './composables/useOrder';
 import { processingStatusMetadata } from './lib/orderScenarios';
@@ -34,10 +35,14 @@ const nextStepLabel = computed(() => {
   <main class="app-shell" :aria-busy="isLoading">
     <header class="app-header">
       <h1>Кабинет покупателя</h1>
-      <p class="educational-notice">
+      <p class="educational-notice" role="note">
         Учебный прототип: реквизиты и счёт вымышлены и не предназначены для
         реальных платежей.
       </p>
+      <OrderHeader
+        v-if="order && !isLoading && !errorMessage"
+        :order="order"
+      />
     </header>
 
     <p v-if="demoStateWarning" class="query-warning" role="status">
@@ -60,24 +65,29 @@ const nextStepLabel = computed(() => {
     </section>
 
     <template v-else-if="order">
-      <OrderHeader :order="order" />
-
       <template v-if="order.items.length > 0">
         <section
           v-if="statusMetadata"
+          class="processing-section"
           aria-labelledby="processing-title"
           aria-live="polite"
         >
           <h2 id="processing-title">Обработка заявки</h2>
-          <p class="processing-status">{{ statusMetadata.label }}</p>
+          <p class="processing-status">
+            <span class="status-label">Текущий статус</span>
+            <strong>{{ statusMetadata.label }}</strong>
+          </p>
           <p>{{ order.processingNote }}</p>
           <p v-if="nextStepLabel">
             <strong>Что дальше:</strong> {{ nextStepLabel }}
           </p>
-          <p><strong>Что делать:</strong> {{ statusMetadata.buyerAction }}</p>
+          <p class="buyer-action">
+            <strong>Что делать:</strong> {{ statusMetadata.buyerAction }}
+          </p>
         </section>
 
         <ProcessingTimeline :current-status="order.processingStatus" />
+        <PayerDetails :payer="order.payer" />
         <InvoiceDownload
           :invoice="order.invoice"
           :payment-status="order.paymentStatus"

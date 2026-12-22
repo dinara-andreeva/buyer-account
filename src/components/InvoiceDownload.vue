@@ -18,7 +18,7 @@ const paymentLabel = computed(() => paymentStatusLabels[props.paymentStatus]);
 <template>
   <section class="payment-section" aria-labelledby="invoice-title">
     <h2 id="invoice-title">Счёт и оплата</h2>
-    <p>
+    <p class="payment-status">
       Статус оплаты: <strong>{{ paymentLabel }}</strong>
     </p>
 
@@ -34,10 +34,10 @@ const paymentLabel = computed(() => paymentStatusLabels[props.paymentStatus]);
       >
         Скачать счёт {{ invoice.number }} (PDF)
       </a>
-      <p class="secondary-note">{{ invoice.note }}</p>
+      <p class="invoice-note secondary-note" role="note">{{ invoice.note }}</p>
     </template>
 
-    <p v-else>
+    <p v-else class="invoice-unavailable">
       Счёт ещё не выставлен. Ссылка на скачивание появится, когда будет готов
       счёт по подобранным позициям.
     </p>

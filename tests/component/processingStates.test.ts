@@ -155,4 +155,58 @@ describe('App processing-state integration', () => {
     expect(window.location.search).toBe('?state=invoice_ready&review=1');
     expect(window.location.hash).toBe('#positions');
   });
+
+  it('keeps buyer sections, product relationships, and notices semantic', async () => {
+    const wrapper = mount(App);
+    await flushPromises();
+
+    expect(wrapper.findAll('h1')).toHaveLength(1);
+    expect(wrapper.get('header').text()).toContain('Заявка № 853933');
+    expect(
+      wrapper.findAll('main section h2').map((heading) => heading.text()),
+    ).toEqual([
+      'Обработка заявки',
+      'Этапы обработки',
+      'Покупатель и плательщик',
+      'Счёт и оплата',
+      'Подбор товаров',
+      'Позиции заявки',
+      'Проверка состояний',
+    ]);
+
+    expect(wrapper.findAll('ol.items-list')).toHaveLength(1);
+    const articles = wrapper.findAll('ol.items-list article');
+    expect(articles).toHaveLength(10);
+
+    const firstItemFields = articles[0].findAll('.item-details > div');
+    expect(firstItemFields[0].get('dt').text()).toBe('Вы запросили');
+    expect(firstItemFields[1].get('dt').text()).toBe('Предложенный товар');
+
+    expect(articles[9].text()).toContain('Тройник DN160/110 45°');
+    expect(articles[9].text()).toContain('Ожидает подбора');
+    expect(articles[9].text()).not.toContain('0 ₽');
+    expect(articles[9].get('.pending-note').text()).toContain(
+      'не включена в текущую сумму',
+    );
+
+    const notices = wrapper.findAll('[role="note"]');
+    expect(notices).toHaveLength(3);
+    expect(notices.every((notice) => notice.isVisible())).toBe(true);
+    expect(wrapper.get('.educational-notice').text()).toContain(
+      'не предназначены для реальных платежей',
+    );
+    expect(wrapper.get('.invoice-note').text()).toContain(
+      'Не для реальных платежей',
+    );
+  });
+
+  it('allows the empty evaluation message to wrap without amount styling', async () => {
+    window.history.replaceState(null, '', '/buyer-account/?state=received');
+    const wrapper = mount(App);
+    await flushPromises();
+
+    const message = wrapper.get('.evaluated-total-value');
+    expect(message.text()).toBe('Пока нет оценённых позиций');
+    expect(message.classes()).not.toContain('evaluated-amount');
+  });
 });

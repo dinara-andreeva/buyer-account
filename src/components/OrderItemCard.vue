@@ -20,15 +20,15 @@ defineProps<{ item: OrderItem }>();
         <dt>Вы запросили</dt>
         <dd>{{ item.clientName }}</dd>
       </div>
-      <div>
-        <dt>Количество</dt>
-        <dd>{{ item.quantity }} {{ item.unit }}</dd>
-      </div>
 
       <template v-if="item.status === 'matched'">
         <div class="item-name">
           <dt>Предложенный товар</dt>
           <dd>{{ item.supplierName }}</dd>
+        </div>
+        <div>
+          <dt>Количество</dt>
+          <dd>{{ item.quantity }} {{ item.unit }}</dd>
         </div>
         <div>
           <dt>Артикул поставщика</dt>
@@ -49,9 +49,13 @@ defineProps<{ item: OrderItem }>();
       </template>
 
       <template v-else>
-        <div>
+        <div class="item-name">
           <dt>Предложенный товар</dt>
           <dd>—</dd>
+        </div>
+        <div>
+          <dt>Количество</dt>
+          <dd>{{ item.quantity }} {{ item.unit }}</dd>
         </div>
         <div>
           <dt>Артикул поставщика</dt>

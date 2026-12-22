@@ -25,7 +25,12 @@ const evaluatedTotal = computed(() =>
     </div>
     <div class="evaluated-total">
       <span>Сумма оценённых позиций</span>
-      <strong>{{ evaluatedTotal ?? 'Пока нет оценённых позиций' }}</strong>
+      <strong
+        class="evaluated-total-value"
+        :class="{ 'evaluated-amount': evaluatedTotal !== null }"
+      >
+        {{ evaluatedTotal ?? 'Пока нет оценённых позиций' }}
+      </strong>
     </div>
     <p v-if="processedCount === 0" class="summary-note">
       Все исходные позиции ожидают подбора. Цены и сумма появятся после оценки
