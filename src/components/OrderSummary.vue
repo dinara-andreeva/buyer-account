@@ -1,30 +1,40 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { formatRub, getEvaluatedTotalKopecks } from '../lib/money';
-import type { OrderItem } from '../schemas/order';
+import type { BuyerOrderView } from '../types/order';
+import InvoiceDownload from './InvoiceDownload.vue';
 
-const props = defineProps<{ items: OrderItem[] }>();
+const props = defineProps<{ order: BuyerOrderView }>();
 
 const processedCount = computed(
-  () => props.items.filter((item) => item.status === 'matched').length,
+  () => props.order.items.filter((item) => item.status === 'matched').length,
+);
+const pendingCount = computed(
+  () => props.order.items.length - processedCount.value,
 );
 const evaluatedTotal = computed(() =>
   processedCount.value === 0
     ? null
-    : formatRub(getEvaluatedTotalKopecks(props.items)),
+    : formatRub(getEvaluatedTotalKopecks(props.order.items)),
+);
+const includedLabel = computed(() =>
+  processedCount.value === 0
+    ? 'Оценённых позиций пока нет'
+    : `Сумма за ${processedCount.value} оценённых позиций`,
 );
 </script>
 
 <template>
-  <section class="order-summary" aria-labelledby="summary-title">
-    <div>
-      <h2 id="summary-title">Подбор товаров</h2>
+  <aside class="order-summary" aria-labelledby="summary-title">
+    <div class="summary-heading">
+      <h2 id="summary-title">Сумма и счёт</h2>
       <p class="selection-progress">
-        {{ processedCount }} из {{ items.length }} позиций подобрано
+        {{ processedCount }} из {{ order.items.length }} позиций подобрано
       </p>
     </div>
+
     <div class="evaluated-total">
-      <span>Сумма оценённых позиций</span>
+      <span>{{ includedLabel }}</span>
       <strong
         class="evaluated-total-value"
         :class="{ 'evaluated-amount': evaluatedTotal !== null }"
@@ -32,13 +42,26 @@ const evaluatedTotal = computed(() =>
         {{ evaluatedTotal ?? 'Пока нет оценённых позиций' }}
       </strong>
     </div>
+
     <p v-if="processedCount === 0" class="summary-note">
       Все исходные позиции ожидают подбора. Цены и сумма появятся после оценки
       предложений поставщиков.
     </p>
-    <p v-else class="summary-note">
-      Сумма включает только оценённые позиции. Позиция 10 пока не оценена и в
-      сумму не входит; итог может измениться после завершения подбора.
+    <p v-else-if="pendingCount > 0" class="summary-note">
+      Позиция 10 не включена в сумму. Итог предварительный и может измениться
+      после завершения подбора.
     </p>
-  </section>
+
+    <dl class="summary-invoice-number">
+      <div>
+        <dt>Номер счёта</dt>
+        <dd>{{ order.invoice?.number ?? '—' }}</dd>
+      </div>
+    </dl>
+
+    <InvoiceDownload
+      :invoice="order.invoice"
+      :payment-status="order.paymentStatus"
+    />
+  </aside>
 </template>

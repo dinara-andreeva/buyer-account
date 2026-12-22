@@ -51,14 +51,21 @@ describe('DemoStateSwitcher', () => {
 describe('ProcessingTimeline', () => {
   it('renders four textual steps and one current step', () => {
     const wrapper = mount(ProcessingTimeline, {
-      props: { currentStatus: 'invoice_ready' },
+      props: {
+        currentStatus: 'invoice_ready',
+        hasPendingItems: true,
+        invoiceAvailable: true,
+        processingNote: 'Подбор оставшейся позиции продолжается.',
+      },
     });
     const steps = wrapper.findAll('ol > li');
 
     expect(steps).toHaveLength(4);
     expect(steps[0].text()).toContain('Завершено');
-    expect(steps[2].text()).toContain('Текущий этап');
-    expect(steps[2].attributes('aria-current')).toBe('step');
+    expect(steps[1].text()).toContain('Текущий этап');
+    expect(steps[1].attributes('aria-current')).toBe('step');
+    expect(steps[2].text()).toContain('Счёт доступен');
+    expect(steps[2].classes()).toContain('complete');
     expect(steps[3].text()).toContain('Обработка завершена');
     expect(steps[3].text()).toContain('Предстоящий этап');
     expect(wrapper.findAll('[aria-current="step"]')).toHaveLength(1);
@@ -138,6 +145,38 @@ describe('App processing-state integration', () => {
     expect(wrapper.text()).toContain('Счёт ещё не выставлен');
   });
 
+  it('filters positions with correct counts and resets a genuine empty result', async () => {
+    const wrapper = mount(App);
+    await flushPromises();
+
+    const filters = wrapper.findAll('.item-filters button');
+    expect(filters.map((button) => button.text())).toEqual([
+      'Все — 10',
+      'Подобраны — 9',
+      'Ожидают — 1',
+    ]);
+
+    await filters[2].trigger('click');
+    expect(filters[2].attributes('aria-pressed')).toBe('true');
+    expect(wrapper.findAll('.items-list article')).toHaveLength(1);
+    expect(wrapper.get('.items-list article').text()).toContain('Позиция 10');
+
+    await filters[1].trigger('click');
+    expect(wrapper.findAll('.items-list article')).toHaveLength(9);
+
+    await wrapper.get('#demo-state').setValue('received');
+    await flushPromises();
+    expect(wrapper.find('.items-list').exists()).toBe(false);
+    expect(wrapper.get('.filter-empty').text()).toContain(
+      'нет позиций с выбранным статусом',
+    );
+    expect(filters[1].text()).toBe('Подобраны — 0');
+
+    await wrapper.get('.filter-empty button').trigger('click');
+    expect(wrapper.findAll('.items-list article')).toHaveLength(10);
+    expect(filters[0].attributes('aria-pressed')).toBe('true');
+  });
+
   it('warns, falls back, and normalizes an invalid query', async () => {
     window.history.replaceState(
       null,
@@ -161,18 +200,18 @@ describe('App processing-state integration', () => {
     await flushPromises();
 
     expect(wrapper.findAll('h1')).toHaveLength(1);
-    expect(wrapper.get('header').text()).toContain('Заявка № 853933');
+    expect(wrapper.get('h1').text()).toBe('Заявка №853933');
+    expect(wrapper.get('header').text()).toContain('ДемоСнаб');
+    expect(wrapper.findAll('.header-nav a').map((link) => link.attributes('href')))
+      .toEqual(['#overview', '#positions', '#payer']);
     expect(
       wrapper.findAll('main section h2').map((heading) => heading.text()),
     ).toEqual([
-      'Обработка заявки',
-      'Этапы обработки',
-      'Покупатель и плательщик',
-      'Счёт и оплата',
-      'Подбор товаров',
+      'Счёт по подобранным позициям готов',
+      'Сумма и счёт',
       'Позиции заявки',
-      'Проверка состояний',
     ]);
+    expect(wrapper.get('#payer h2').text()).toBe('Реквизиты покупателя');
 
     expect(wrapper.findAll('ol.items-list')).toHaveLength(1);
     const articles = wrapper.findAll('ol.items-list article');
@@ -186,14 +225,17 @@ describe('App processing-state integration', () => {
     expect(articles[9].text()).toContain('Ожидает подбора');
     expect(articles[9].text()).not.toContain('0 ₽');
     expect(articles[9].get('.pending-note').text()).toContain(
-      'не включена в текущую сумму',
+      'Не включена в сумму',
+    );
+    expect(articles[9].get('.shipping-estimate').text()).toContain(
+      'Пока неизвестен',
     );
 
     const notices = wrapper.findAll('[role="note"]');
     expect(notices).toHaveLength(3);
     expect(notices.every((notice) => notice.isVisible())).toBe(true);
     expect(wrapper.get('.educational-notice').text()).toContain(
-      'не предназначены для реальных платежей',
+      'Учебный прототип · вымышленные компания, реквизиты и счёт',
     );
     expect(wrapper.get('.invoice-note').text()).toContain(
       'Не для реальных платежей',

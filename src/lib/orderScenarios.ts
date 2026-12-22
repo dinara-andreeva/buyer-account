@@ -74,15 +74,23 @@ export const processingSteps = [
 
 export function getProcessingTimeline(
   currentStatus: ProcessingStatus,
+  hasPendingItems = false,
 ): ProcessingTimelineStep[] {
   const currentIndex = processingSteps.indexOf(currentStatus);
+  const selectionContinues =
+    currentStatus === 'invoice_ready' && hasPendingItems;
 
   return processingSteps.map(
     (status, index): ProcessingTimelineStep => ({
       status,
       label: processingStatusMetadata[status].label,
-      state:
-        index < currentIndex
+      state: selectionContinues
+        ? status === 'matching'
+          ? 'current'
+          : status === 'received' || status === 'invoice_ready'
+            ? 'complete'
+            : 'upcoming'
+        : index < currentIndex
           ? 'complete'
           : index === currentIndex
             ? 'current'
@@ -165,6 +173,6 @@ export function projectOrder(
     source.paymentStatus,
     copyItems(source.items),
     { ...source.invoice },
-    source.processingNote,
+    'Подобраны 9 из 10 позиций. Счёт на оценённые товары готов, а по оставшейся позиции подбор продолжается.',
   );
 }

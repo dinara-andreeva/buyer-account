@@ -111,7 +111,7 @@ test('renders the canonical order, pending position, and educational notices', a
     await expect(notice).toBeVisible();
   }
   await expect(page.locator('.educational-notice')).toContainText(
-    'не предназначены для реальных платежей',
+    'Учебный прототип · вымышленные компания, реквизиты и счёт',
   );
   await expect(page.locator('.payment-status')).toContainText(
     'Счёт не оплачен',
@@ -142,6 +142,7 @@ test('renders all three direct demo URLs with correct status and invoice behavio
       payment: 'Счёт ещё не выставлен',
       action: 'Заявка зарегистрирована',
       pendingCount: 10,
+      timelineLabel: 'Заявка получена',
       total: 'Пока нет оценённых позиций',
       invoiceCount: 0,
     },
@@ -151,6 +152,7 @@ test('renders all three direct demo URLs with correct status and invoice behavio
       payment: 'Счёт ещё не выставлен',
       action: 'Дождитесь, пока мы завершим подбор',
       pendingCount: 1,
+      timelineLabel: 'Подбираем товары',
       total: evaluatedTotal,
       invoiceCount: 0,
     },
@@ -160,6 +162,7 @@ test('renders all three direct demo URLs with correct status and invoice behavio
       payment: 'Счёт не оплачен',
       action: 'Скачайте учебный счёт',
       pendingCount: 1,
+      timelineLabel: 'Подбираем товары',
       total: evaluatedTotal,
       invoiceCount: 1,
     },
@@ -170,7 +173,7 @@ test('renders all three direct demo URLs with correct status and invoice behavio
 
     await expect(page.locator('#demo-state')).toHaveValue(scenario.state);
     await expect(page.locator('#demo-state option')).toHaveCount(3);
-    await expect(page.locator('.processing-status')).toContainText(
+    await expect(page.locator('#processing-title')).toContainText(
       scenario.label,
     );
     await expect(page.locator('.processing-section')).toContainText(
@@ -178,7 +181,7 @@ test('renders all three direct demo URLs with correct status and invoice behavio
     );
     await expect(page.locator('[aria-current="step"]')).toHaveCount(1);
     await expect(page.locator('.timeline-step.current')).toContainText(
-      scenario.label,
+      scenario.timelineLabel,
     );
     await expect(page.locator('.timeline-step.current')).toContainText(
       'Текущий этап',
@@ -225,7 +228,7 @@ test('warns about an invalid query and normalizes the canonical URL', async ({
   await expect(page.locator('.query-warning')).toContainText(
     'Неизвестное состояние в адресе',
   );
-  await expect(page.locator('.processing-status')).toContainText(
+  await expect(page.locator('#processing-title')).toContainText(
     'Счёт по подобранным позициям готов',
   );
   await expect(page.locator('.invoice-link')).toBeVisible();
@@ -250,7 +253,9 @@ test('downloads and validates the real educational PDF', async ({ page }) => {
   expect(servedFile.subarray(0, 5).toString()).toBe('%PDF-');
 
   const downloadPromise = page.waitForEvent('download');
-  await invoiceLink.click();
+  await invoiceLink.focus();
+  await expectVisibleFocus(invoiceLink);
+  await page.keyboard.press('Enter');
   const download = await downloadPromise;
 
   expect(download.suggestedFilename()).toBe('invoice-demo.pdf');
@@ -388,6 +393,66 @@ test('shows only the empty state for intercepted valid empty items', async ({
   expect(problems).toEqual([]);
 });
 
+test('supports filters, empty reset, and working section anchors', async ({
+  page,
+}) => {
+  const problems = collectBrowserProblems(page);
+  await page.goto('./');
+
+  const allFilter = page.getByRole('button', { name: 'Все — 10', exact: true });
+  const matchedFilter = page.getByRole('button', {
+    name: 'Подобраны — 9',
+    exact: true,
+  });
+  const pendingFilter = page.getByRole('button', {
+    name: 'Ожидают — 1',
+    exact: true,
+  });
+
+  await pendingFilter.focus();
+  await expectVisibleFocus(pendingFilter);
+  await page.keyboard.press('Enter');
+  await expect(pendingFilter).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.items-list article')).toHaveCount(1);
+  await expect(page.locator('.items-list article')).toContainText('Позиция 10');
+
+  await matchedFilter.click();
+  await expect(page.locator('.items-list article')).toHaveCount(9);
+  await allFilter.click();
+  await expect(page.locator('.items-list article')).toHaveCount(10);
+
+  for (const [label, hash] of [
+    ['Обзор', '#overview'],
+    ['Позиции', '#positions'],
+    ['Реквизиты', '#payer'],
+  ] as const) {
+    const link = page.locator('.header-nav a', { hasText: label });
+    await expect(link).toHaveAttribute('href', hash);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`${hash}$`));
+    await expect(page.locator(hash)).toBeVisible();
+  }
+
+  await page.locator('.application-footer a', { hasText: 'Наверх' }).click();
+  await expect(page).toHaveURL(/#top$/);
+
+  await page.goto('./?state=received');
+  await page
+    .getByRole('button', { name: 'Подобраны — 0', exact: true })
+    .click();
+  await expect(page.locator('.filter-empty')).toBeVisible();
+  await expect(page.locator('.items-list')).toHaveCount(0);
+  const reset = page.getByRole('button', { name: 'Показать все' });
+  await reset.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.items-list article')).toHaveCount(10);
+  await expect(
+    page.getByRole('button', { name: 'Все — 10', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  expect(problems).toEqual([]);
+});
+
 test('supports keyboard focus and native demo-state changes', async ({
   page,
 }) => {
@@ -395,12 +460,12 @@ test('supports keyboard focus and native demo-state changes', async ({
   await page.goto('./');
 
   const invoiceLink = page.locator('.invoice-link');
-  await page.keyboard.press('Tab');
+  await invoiceLink.focus();
   await expectVisibleFocus(invoiceLink);
   expect((await invoiceLink.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 
   const selector = page.locator('#demo-state');
-  await page.keyboard.press('Tab');
+  await selector.focus();
   await expectVisibleFocus(selector);
   expect((await selector.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 
@@ -409,7 +474,7 @@ test('supports keyboard focus and native demo-state changes', async ({
   await expect(page).toHaveURL(
     `${origin}/buyer-account/?state=matching`,
   );
-  await expect(page.locator('.processing-status')).toContainText(
+  await expect(page.locator('#processing-title')).toContainText(
     'Подбираем товары',
   );
 
@@ -433,7 +498,9 @@ test('supports keyboard focus and native demo-state changes', async ({
 });
 
 for (const viewport of [
-  { name: 'phone', width: 360, height: 800 },
+  { name: 'phone', width: 375, height: 800 },
+  { name: 'tablet', width: 768, height: 900 },
+  { name: 'small-desktop', width: 1024, height: 900 },
   { name: 'desktop', width: 1440, height: 900 },
 ]) {
   test(`contains content and captures a ${viewport.name} screenshot`, async ({
@@ -469,18 +536,44 @@ for (const viewport of [
       ]
         .filter((element) => element.scrollWidth > element.clientWidth + 1)
         .map((element) => element.textContent?.trim());
+      const undersizedText = [
+        ...document.querySelectorAll(
+          'h1, h2, h3, p, dt, dd, a, select, button, .timeline-step',
+        ),
+      ]
+        .filter(
+          (element) =>
+            element.getClientRects().length > 0 &&
+            Number.parseFloat(getComputedStyle(element).fontSize) < 12,
+        )
+        .map((element) => element.textContent?.trim().slice(0, 80));
+      const undersizedControls = [
+        ...document.querySelectorAll(
+          'button, select, .header-nav a, .invoice-link, .application-footer a',
+        ),
+      ]
+        .filter(
+          (element) =>
+            element.getClientRects().length > 0 &&
+            element.getBoundingClientRect().height < 44,
+        )
+        .map((element) => element.textContent?.trim().slice(0, 80));
 
       return {
         documentWidth: document.documentElement.scrollWidth,
         viewportWidth,
         outOfBounds,
         internalOverflow,
+        undersizedText,
+        undersizedControls,
       };
     });
 
     expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
     expect(layout.outOfBounds).toEqual([]);
     expect(layout.internalOverflow).toEqual([]);
+    expect(layout.undersizedText).toEqual([]);
+    expect(layout.undersizedControls).toEqual([]);
 
     await page.screenshot({
       path: testInfo.outputPath(`buyer-${viewport.name}.png`),

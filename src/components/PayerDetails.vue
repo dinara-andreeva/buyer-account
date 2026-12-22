@@ -5,20 +5,22 @@ defineProps<{ payer: BuyerOrderView['payer'] }>();
 </script>
 
 <template>
-  <section class="payer-section" aria-labelledby="payer-title">
-    <h2 id="payer-title">Покупатель и плательщик</h2>
+  <aside id="payer" class="payer-section" aria-labelledby="payer-title">
+    <h2 id="payer-title">Реквизиты покупателя</h2>
     <dl class="details-grid">
       <div>
         <dt>Название</dt>
         <dd>{{ payer.name }}</dd>
       </div>
-      <div>
-        <dt>ИНН</dt>
-        <dd>{{ payer.inn }}</dd>
-      </div>
-      <div>
-        <dt>КПП</dt>
-        <dd>{{ payer.kpp }}</dd>
+      <div class="requisite-pair">
+        <div>
+          <dt>ИНН</dt>
+          <dd>{{ payer.inn }}</dd>
+        </div>
+        <div>
+          <dt>КПП</dt>
+          <dd>{{ payer.kpp }}</dd>
+        </div>
       </div>
       <div>
         <dt>Адрес</dt>
@@ -30,5 +32,5 @@ defineProps<{ payer: BuyerOrderView['payer'] }>();
       </div>
     </dl>
     <p class="secondary-note" role="note">{{ payer.note }}</p>
-  </section>
+  </aside>
 </template>

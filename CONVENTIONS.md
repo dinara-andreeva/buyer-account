@@ -25,8 +25,8 @@ These conventions apply to the current small static prototype. Follow the surrou
 - `useOrder.ts` owns source loading, loading/error state, retry, selected demo state, and query warning state.
 - `orderRepository.ts` is the only module that fetches and validates `order.json`.
 - `orderScenarios.ts` contains pure immutable projections and processing/payment metadata.
-- `App.vue` composes the page and passes typed data downward.
-- Presentational components receive props and emit named events; they do not fetch independently.
+- `App.vue` composes the utility bar, application header, request heading, overview, main grid, and footer, and passes typed data downward.
+- Presentational components receive props and emit named events; they do not fetch independently. `OrderItems.vue` owns only its local selected filter and polite result announcement.
 - Follow **props down, events up**. Do not mutate props or the fetched canonical object.
 - Prefer focused existing components over a monolithic `App.vue` or one-line abstraction layers.
 - Keep calculations, validation, scenario derivation, and URL parsing out of templates.
@@ -65,17 +65,19 @@ These conventions apply to the current small static prototype. Follow the surrou
 
 ## UI and accessibility
 
-- Keep the buyer task and current status ahead of supplementary details and demo controls.
-- Use semantic `header`, `main`, named `section`, one `h1`, and ordered headings.
+- Keep the labelled demo selector in the visually separate top utility bar. Application navigation links only to existing `#overview`, `#positions`, and `#payer` sections.
+- Use semantic `header`, `nav`, `main`, named `section`, `aside`, and `footer`, one `h1`, and ordered headings.
 - Render one semantic ordered item list at every viewport; do not duplicate desktop/mobile markup or data.
 - Use labeled `dl` values inside item articles and keep `Вы запросили` next to `Предложенный товар`.
 - Preserve textual timeline states, `aria-current="step"`, live/status regions, `role="alert"`, and educational `role="note"` notices.
 - Use native anchors for downloads and native controls for retry/demo selection.
 - Maintain logical keyboard order, visible `:focus-visible`, WCAG AA contrast, and 44px control targets where applicable.
-- Use the existing CSS custom properties for color, spacing, typography, borders, and surfaces.
-- Start with one column and enhance at 768px with `minmax(0, 1fr)` tracks. Use `min-width: 0` and intentional wrapping for long content.
-- Apply no-wrap only to short monetary values, not long explanatory messages.
-- Keep the restrained B2B presentation: no gradients, decorative heroes, external fonts, unnecessary badges, or animation.
+- Use the CSS custom properties for cool-neutral/off-white surfaces, deep navy, teal, green, amber, spacing, 12–18px radii, borders, and subtle shadows. Do not introduce gradients or external font assets.
+- Start with one column and `minmax(0, 1fr)` tracks. Use four timeline columns from 768px, overview/main grids and aligned item rows from 1024px, and optional two-column request/proposal names from 1280px. Never use a horizontally scrolling table.
+- Item articles use dividers rather than nested cards. Keep requested and proposed names adjacent, numeric fields labelled on mobile, and unavailable pending values as em dashes with explicit total exclusion and unknown ETA.
+- Use `min-width: 0` and intentional wrapping for long content. Apply no-wrap only to short monetary values and use tabular numerals for quantities/prices/totals.
+- Keep body text at least 16px where practical and auxiliary text at least 12px. Native controls and navigation/download actions have at least 44px targets.
+- Keep the restrained fictional `ДемоСнаб` B2B presentation: original inline SVG mark, no employer branding, decorative heroes, external assets, or unnecessary animation.
 
 ## Testing
 

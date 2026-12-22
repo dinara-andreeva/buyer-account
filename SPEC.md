@@ -45,17 +45,17 @@ The supplied files remain unchanged:
 
 ## Buyer-page information order
 
-1. Educational-prototype notice and request number.
-2. Current processing status, processing explanation, next step, and buyer action.
-3. Completed/current/upcoming processing timeline.
-4. Buyer/payer details and fictional-requisites notice.
-5. Separate payment status and invoice action or explanation.
-6. Selection progress and provisional evaluated total.
-7. Explanation that the total covers evaluated positions only and may change.
-8. One ordered list containing all ten positions.
-9. Separated demo-state control.
+1. A compact prototype utility bar with the educational notice and labelled `Демо-состояние` selector.
+2. Fictional `ДемоСнаб` branding and working `Обзор`, `Позиции`, and `Реквизиты` anchors.
+3. `Кабинет покупателя`, one `Заявка №853933` heading, derived position/offer metadata, and selection progress.
+4. A wide-screen overview grid: processing status, next step, and compact timeline beside the dark `Сумма и счёт` panel.
+5. The evaluated total, exact inclusion label, pending-item explanation, invoice number, separate payment status, and real invoice action or unavailable explanation.
+6. A main grid with positions first and compact semantic payer requisites alongside them on wide screens.
+7. A small fictional-brand footer with a working `Наверх` anchor.
 
-Each position shows the original item under `Вы запросили`, the proposal under `Предложенный товар`, and the supplied quantity/unit, SKU, unit price, line total, and ETA where available. The same semantic list and data are used at every viewport.
+On narrow screens, processing, total/invoice, positions, and requisites appear in that order. Each position shows the original item under `Вы запросили`, the adjacent proposal under `Предложенный товар`, and the supplied quantity/unit, SKU, unit price, line total, and ETA where available. The same semantic ordered list becomes table-like on wide screens and a labelled stacked list on narrow screens.
+
+Position filters show derived `Все`, `Подобраны`, and `Ожидают` counts, expose `aria-pressed`, and provide a genuine empty result with a `Показать все` reset. Filtering changes only the visible list, never order data or totals.
 
 ## Processing and payment model
 
@@ -72,7 +72,7 @@ received → matching → invoice_ready → completed
 | `invoice_ready` | `Счёт по подобранным позициям готов` | The supplied invoice for evaluated positions is available; remaining selection may change the offer. |
 | `completed` | `Обработка завершена` | Future timeline step after selection and any required offer/invoice update. |
 
-`completed` is not a demo-selector option and must not be demonstrated by inventing supplier data for position 10.
+`completed` is not a demo-selector option and must not be demonstrated by inventing supplier data for position 10. In `invoice_ready`, the invoice milestone is available while `Подбираем товары` remains the current timeline step because position 10 is still pending; the invoice must not make matching appear complete.
 
 Payment is independent of processing:
 
@@ -131,8 +131,11 @@ Empty and failure states are exercised through test mocks/interception only. The
 - Async loading exposes `aria-busy`; concise updates use appropriate live/status semantics; errors use `role="alert"`.
 - Statuses use text in addition to color, with WCAG AA contrast.
 - Long Cyrillic names, SKUs, `×`, `°`, amounts, and ETAs remain readable without page-level horizontal overflow.
-- Base layout is one column; from 768 px, item/details grids use two `minmax(0, 1fr)` columns and the timeline uses four.
-- No external runtime fonts/CDNs, decorative hero, gradients, animations, dark mode, or marketing navigation.
+- Base layout is one column. The timeline uses four columns from 768 px; overview and positions/requisites grids plus table-like item alignment begin at 1024 px. Requested/proposed names can share two columns from 1280 px.
+- Native filter buttons and demo/download controls have at least 44px targets; relevant demo/filter changes use concise polite live regions.
+- Body text is normally at least 16px and auxiliary text at least 12px. Monetary/numeric values use tabular numerals.
+- The interface uses cool-neutral page surfaces, off-white content, deep navy text/summary, restrained teal accents, green matched/completed states, and amber pending/warning states.
+- No external runtime fonts/CDNs, decorative hero, gradients, unnecessary animation, dark mode, or marketing navigation.
 
 ## Verification contract
 

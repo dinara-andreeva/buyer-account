@@ -181,14 +181,14 @@ describe('status metadata', () => {
 });
 
 describe('getProcessingTimeline', () => {
-  it('keeps completed upcoming when the invoice is ready', () => {
-    expect(getProcessingTimeline('invoice_ready')).toEqual([
+  it('keeps matching current while the invoice is ready and an item is pending', () => {
+    expect(getProcessingTimeline('invoice_ready', true)).toEqual([
       { status: 'received', label: 'Заявка получена', state: 'complete' },
-      { status: 'matching', label: 'Подбираем товары', state: 'complete' },
+      { status: 'matching', label: 'Подбираем товары', state: 'current' },
       {
         status: 'invoice_ready',
         label: 'Счёт по подобранным позициям готов',
-        state: 'current',
+        state: 'complete',
       },
       {
         status: 'completed',

@@ -16,30 +16,26 @@ const paymentLabel = computed(() => paymentStatusLabels[props.paymentStatus]);
 </script>
 
 <template>
-  <section class="payment-section" aria-labelledby="invoice-title">
-    <h2 id="invoice-title">Счёт и оплата</h2>
-    <p class="payment-status">
-      Статус оплаты: <strong>{{ paymentLabel }}</strong>
-    </p>
+  <div class="payment-section">
+    <dl class="payment-status">
+      <div>
+        <dt>Статус оплаты</dt>
+        <dd>
+          <strong>{{ paymentLabel }}</strong>
+        </dd>
+      </div>
+    </dl>
 
     <template v-if="invoice">
-      <p>
-        Счёт {{ invoice.number }} включает девять подобранных позиций. Позиция
-        10 в документ не входит.
-      </p>
-      <a
-        class="invoice-link"
-        :href="invoiceUrl"
-        :download="invoice.filename"
-      >
-        Скачать счёт {{ invoice.number }} (PDF)
+      <a class="invoice-link" :href="invoiceUrl" :download="invoice.filename">
+        Скачать счёт (PDF)
       </a>
-      <p class="invoice-note secondary-note" role="note">{{ invoice.note }}</p>
+      <p class="invoice-note" role="note">{{ invoice.note }}</p>
     </template>
 
     <p v-else class="invoice-unavailable">
       Счёт ещё не выставлен. Ссылка на скачивание появится, когда будет готов
       счёт по подобранным позициям.
     </p>
-  </section>
+  </div>
 </template>

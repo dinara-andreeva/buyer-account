@@ -19,26 +19,12 @@ function handleChange(event: Event): void {
 </script>
 
 <template>
-  <section class="demo-switcher" aria-labelledby="demo-title">
-    <h2 id="demo-title">Проверка состояний</h2>
-    <div class="demo-control">
-      <label for="demo-state">Демо-состояние</label>
-      <select
-        id="demo-state"
-        :value="selectedState"
-        @change="handleChange"
-      >
-        <option
-          v-for="state in demoStates"
-          :key="state"
-          :value="state"
-        >
-          {{ processingStatusMetadata[state].label }}
-        </option>
-      </select>
-    </div>
-    <p class="secondary-note">
-      Переключатель только меняет учебное представление заявки в браузере.
-    </p>
-  </section>
+  <div class="demo-switcher">
+    <label for="demo-state">Демо-состояние</label>
+    <select id="demo-state" :value="selectedState" @change="handleChange">
+      <option v-for="state in demoStates" :key="state" :value="state">
+        {{ processingStatusMetadata[state].label }}
+      </option>
+    </select>
+  </div>
 </template>
