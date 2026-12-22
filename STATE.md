@@ -1,8 +1,8 @@
 # Project State
 
 - Last updated: 2026-12-22
-- Latest reviewed commit: `b9ad81f docs: add project state specification and conventions`
-- Current phase: **portal redesign implemented and verified locally; awaiting candidate Git review and publication.**
+- Latest reviewed commit: `66081d4 docs: finalize README.md`
+- Current phase: **portal redesign committed, published to GitHub Pages, and verified on the live deployment.**
 - Public demo: <https://dinara-andreeva.github.io/buyer-account/>
 - Source repository: <https://github.com/dinara-andreeva/buyer-account>
 
@@ -38,13 +38,11 @@
 | States and interactions | All three direct URLs, selector changes, invalid-query normalization, filters, empty reset, anchors, keyboard controls, failure/retry, malformed data, and empty source passed. |
 | Responsive browser checks | 375, 768, 1024, and 1440px passed overflow/clipping checks; visible audited text was at least 12px and audited controls at least 44px high. |
 | Browser health | No unexpected console errors, page exceptions, failed requests, or HTTP errors in the E2E suite. |
-| Existing public deployment | Direct HTTPS URLs for all three states returned HTTP 200 with the correct selected state and invoice-link counts `0/0/1`; the public PDF returned HTTP 200, `application/pdf`, 79,481 bytes, and `%PDF-`; no browser console/HTTP problems were observed. |
+| Live deployment (redesign) | Final hosted browser smoke test on <https://dinara-andreeva.github.io/buyer-account/>: all four URLs (default + three `?state=` values) rendered with the correct progress (`0/9 из 10`), sum `131 786 ₽`, and invoice-link counts `0/0/1`; invoice download returned `invoice-demo.pdf`, 79,481 bytes with `%PDF-`; widths 375/768/1440 px had no horizontal overflow; no console errors, page errors, failed requests, or HTTP errors. |
 | Canonical asset SHA-256 | JSON `27a308b4da25dedc0afa65cfea34a045e366370de5eaec74de57817d4b38862a`; PDF `2ef1a0789df8505bd1e3615409a79b0af3f1978f07ba7931021730a383d8c7fd`. |
 
-## Remaining publication steps
+## Publication status
 
-1. The candidate reviews and stages the explicit changed paths, then commits and pushes them. No Git commit, push, or deployment was performed by Kimi.
-2. Publish the redesigned build through the existing GitHub Actions/Pages workflow and rerun the hosted smoke test on that deployment. The hosted result above describes the existing deployment, not proof that this local redesign is live.
-3. Keep generated `dist/`, Playwright screenshots, traces, downloads, and `test-results/` out of Git.
+The redesigned build was committed (`cd94ecf feat: redesign buyer account portal`), pushed, and published through the existing GitHub Actions/Pages workflow; the hosted smoke test above ran against that live deployment. Keep generated `dist/`, Playwright screenshots, traces, downloads, and `test-results/` out of Git.
 
 No known local functional defects remain. The static educational prototype still has no backend, persistence, authentication, real payment, or final price for position 10.
