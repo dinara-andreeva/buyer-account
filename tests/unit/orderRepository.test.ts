@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import canonicalOrder from '../../public/data/order.json';
-import { fetchOrder } from '../../src/lib/orderRepository';
+import {
+  fetchOrder,
+  OrderDataError,
+} from '../../src/lib/orderRepository';
 
 function fetchResponse(response: Response): typeof fetch {
   return vi.fn<typeof fetch>().mockResolvedValue(response);
@@ -22,6 +25,13 @@ describe('fetchOrder', () => {
     await expect(fetchOrder(fetchMock)).rejects.toThrow('503');
   });
 
+  it('preserves a network failure as a request error', async () => {
+    const networkError = new Error('Connection lost');
+    const fetchMock = vi.fn<typeof fetch>().mockRejectedValue(networkError);
+
+    await expect(fetchOrder(fetchMock)).rejects.toBe(networkError);
+  });
+
   it('rejects malformed JSON', async () => {
     const fetchMock = fetchResponse(
       new Response('{invalid', {
@@ -29,7 +39,7 @@ describe('fetchOrder', () => {
       }),
     );
 
-    await expect(fetchOrder(fetchMock)).rejects.toThrow();
+    await expect(fetchOrder(fetchMock)).rejects.toBeInstanceOf(OrderDataError);
   });
 
   it('rejects incorrect counts and total metadata', async () => {
@@ -39,7 +49,7 @@ describe('fetchOrder', () => {
     invalidOrder.totalKopecks = 0;
     const fetchMock = fetchResponse(Response.json(invalidOrder));
 
-    await expect(fetchOrder(fetchMock)).rejects.toThrow();
+    await expect(fetchOrder(fetchMock)).rejects.toBeInstanceOf(OrderDataError);
   });
 
   it('rejects a matched line with incorrect arithmetic', async () => {
