@@ -4,7 +4,7 @@ import {
   readDemoStateQuery,
 } from '../lib/demoStateUrl';
 import { projectOrder } from '../lib/orderScenarios';
-import { fetchOrder } from '../lib/orderRepository';
+import { fetchOrder, OrderDataError } from '../lib/orderRepository';
 import type { Order } from '../schemas/order';
 import type { BuyerOrderView, DemoState } from '../types/order';
 
@@ -52,9 +52,11 @@ export function useOrder() {
 
     try {
       sourceOrder.value = await fetchOrder();
-    } catch {
+    } catch (error) {
       errorMessage.value =
-        'Не удалось загрузить заявку. Проверьте соединение и попробуйте ещё раз.';
+        error instanceof OrderDataError
+          ? 'Данные заявки имеют неверный формат. Попробуйте повторить загрузку.'
+          : 'Не удалось загрузить заявку. Проверьте соединение и попробуйте ещё раз.';
     } finally {
       isLoading.value = false;
     }
