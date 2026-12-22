@@ -9,7 +9,9 @@ const processedCount = computed(
   () => props.items.filter((item) => item.status === 'matched').length,
 );
 const evaluatedTotal = computed(() =>
-  formatRub(getEvaluatedTotalKopecks(props.items)),
+  processedCount.value === 0
+    ? null
+    : formatRub(getEvaluatedTotalKopecks(props.items)),
 );
 </script>
 
@@ -23,9 +25,13 @@ const evaluatedTotal = computed(() =>
     </div>
     <div class="evaluated-total">
       <span>Сумма оценённых позиций</span>
-      <strong>{{ evaluatedTotal }}</strong>
+      <strong>{{ evaluatedTotal ?? 'Пока нет оценённых позиций' }}</strong>
     </div>
-    <p class="summary-note">
+    <p v-if="processedCount === 0" class="summary-note">
+      Все исходные позиции ожидают подбора. Цены и сумма появятся после оценки
+      предложений поставщиков.
+    </p>
+    <p v-else class="summary-note">
       Сумма включает только оценённые позиции. Позиция 10 пока не оценена и в
       сумму не входит; итог может измениться после завершения подбора.
     </p>

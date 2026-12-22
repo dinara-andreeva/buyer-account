@@ -6,7 +6,11 @@ export default mergeConfig(
   viteConfig,
   defineConfig({
     test: {
-      include: ['tests/unit/**/*.test.ts'],
+      include: [
+        'tests/unit/**/*.test.ts',
+        'tests/component/**/*.test.ts',
+      ],
+      environment: 'jsdom',
       env: {
         BASE_URL: '/buyer-account/',
       },

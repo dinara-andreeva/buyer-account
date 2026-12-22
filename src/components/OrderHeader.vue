@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { Order } from '../schemas/order';
+import type { BuyerOrderView } from '../types/order';
 
-defineProps<{ order: Order }>();
+defineProps<{ order: BuyerOrderView }>();
 </script>
 
 <template>

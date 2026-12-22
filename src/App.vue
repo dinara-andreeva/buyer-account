@@ -1,11 +1,33 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import DemoStateSwitcher from './components/DemoStateSwitcher.vue';
 import InvoiceDownload from './components/InvoiceDownload.vue';
 import OrderHeader from './components/OrderHeader.vue';
 import OrderItems from './components/OrderItems.vue';
 import OrderSummary from './components/OrderSummary.vue';
+import ProcessingTimeline from './components/ProcessingTimeline.vue';
 import { useOrder } from './composables/useOrder';
+import { processingStatusMetadata } from './lib/orderScenarios';
 
-const { order, isLoading, errorMessage, loadOrder } = useOrder();
+const {
+  order,
+  isLoading,
+  errorMessage,
+  loadOrder,
+  selectedDemoState,
+  demoStateWarning,
+  changeDemoState,
+} = useOrder();
+
+const statusMetadata = computed(() =>
+  order.value
+    ? processingStatusMetadata[order.value.processingStatus]
+    : null,
+);
+const nextStepLabel = computed(() => {
+  const nextStep = statusMetadata.value?.nextStep;
+  return nextStep ? processingStatusMetadata[nextStep].label : null;
+});
 </script>
 
 <template>
@@ -17,6 +39,10 @@ const { order, isLoading, errorMessage, loadOrder } = useOrder();
         реальных платежей.
       </p>
     </header>
+
+    <p v-if="demoStateWarning" class="query-warning" role="status">
+      {{ demoStateWarning }}
+    </p>
 
     <p v-if="isLoading" class="request-state" role="status">
       Загружаем данные заявки…
@@ -37,20 +63,31 @@ const { order, isLoading, errorMessage, loadOrder } = useOrder();
       <OrderHeader :order="order" />
 
       <template v-if="order.items.length > 0">
-        <section aria-labelledby="processing-title">
+        <section
+          v-if="statusMetadata"
+          aria-labelledby="processing-title"
+          aria-live="polite"
+        >
           <h2 id="processing-title">Обработка заявки</h2>
-          <p class="processing-status">
-            Счёт по подобранным позициям готов
-          </p>
+          <p class="processing-status">{{ statusMetadata.label }}</p>
           <p>{{ order.processingNote }}</p>
+          <p v-if="nextStepLabel">
+            <strong>Что дальше:</strong> {{ nextStepLabel }}
+          </p>
+          <p><strong>Что делать:</strong> {{ statusMetadata.buyerAction }}</p>
         </section>
 
+        <ProcessingTimeline :current-status="order.processingStatus" />
         <InvoiceDownload
           :invoice="order.invoice"
           :payment-status="order.paymentStatus"
         />
         <OrderSummary :items="order.items" />
         <OrderItems :items="order.items" />
+        <DemoStateSwitcher
+          :selected-state="selectedDemoState"
+          @change="changeDemoState"
+        />
       </template>
 
       <section v-else aria-labelledby="empty-title">

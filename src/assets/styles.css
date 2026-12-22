@@ -222,6 +222,59 @@ button:hover {
   margin-top: 1.25rem;
 }
 
+.processing-timeline {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-step {
+  padding: 0.75rem;
+  border-left: 4px solid #a9b4bf;
+  background: #f5f7fa;
+}
+
+.timeline-step.current {
+  border-left-color: #075aa8;
+  background: #eaf3fb;
+}
+
+.timeline-state {
+  display: block;
+  margin-top: 0.25rem;
+  color: #52606d;
+  font-size: 0.875rem;
+}
+
+.query-warning {
+  padding: 0.75rem;
+  border-left: 4px solid #854a0e;
+  background: #fff4ce;
+}
+
+.demo-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.demo-control label {
+  font-weight: 700;
+}
+
+.demo-control select {
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid #52606d;
+  border-radius: 4px;
+  background: #ffffff;
+  font: inherit;
+}
+
 @media (max-width: 600px) {
   .app-shell {
     width: min(100% - 1.5rem, 72rem);
